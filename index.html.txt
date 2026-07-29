@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Insight AI - Deriv Tool</title>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: auto;
+        }
+        h2 {
+            color: #3b82f6;
+        }
+        .card {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .digit-circle {
+            width: 80px;
+            height: 80px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            margin: 20px auto;
+        }
+        .confidence {
+            color: #facc15;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .timer-bar {
+            width: 100%;
+            background: #374151;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        .timer-progress {
+            width: 70%;
+            height: 100%;
+            background: #3b82f6;
+            animation: countdown 5s linear infinite;
+        }
+        @keyframes countdown {
+            0% { width: 100%; }
+            100% { width: 0%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Market Insight AI</h2>
+        <p style="color: #9ca3af; font-size: 14px;">Welcome back, Trader</p>
+
+        <div class="card">
+            <h3>Volatility 100 (1s) Index</h3>
+            <div class="digit-circle" id="last-digit">-</div>
+            <div class="confidence" id="prediction-text">Analyzing Trend...</div>
+            <p id="countdown-text" style="font-size: 12px; color: #9ca3af;">Next prediction in 5s</p>
+            
+            <div class="timer-bar">
+                <div class="timer-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Connect to Deriv Public WebSocket API to fetch real-time ticks
+        const ws = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=1089');
+
+        ws.onopen = function(event) {
+            // Subscribe to Volatility 100 (1s) Index ticks
+            ws.send(JSON.stringify({ ticks: "R_100" }));
+        };
+
+        ws.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            if (data.tick) {
+                const price = data.tick.quote;
+                // Extract the last digit of the price
+                const lastDigit = price.toString().slice(-1);
+                
+                document.getElementById('last-digit').innerText = lastDigit;
+                
+                // Simple logic mock for demo prediction
+                const prediction = lastDigit % 2 === 0 ? "Even" : "Odd";
+                const confidence = Math.floor(Math.random() * (95 - 75 + 1)) + 75; // 75-95%
+                
+                document.getElementById('prediction-text').innerText = 
+                    `Prediction: ${prediction} (${confidence}% Confidence)`;
+            }
+        };
+    </script>
+</body>
+</html>
